@@ -22,7 +22,7 @@ export default function EventPage() {
     const form = new FormData(e.currentTarget);
     const response = await fetch("/api/registrations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
       eventId: event?.id, name: form.get("name"), status: form.get("status"), affiliation: form.get("affiliation"), socialMedia: form.get("socialMedia"), email: form.get("email"), talkLevel: form.get("talkLevel"), songRequest: form.get("songRequest"),
-      isFirstTime: form.get("firstTime") === "yes", comesByCar: form.get("comesByCar") === "on", topic: form.get("topic"),
+      isFirstTime: form.get("firstTime") === "yes", comesByCar: form.get("comesByCar") === "on", topic: form.get("topic"), photoConsent: form.get("photoConsent"),
     }) });
     const data = await response.json();
     if (!response.ok) return setError(data.error ?? "送信できませんでした");
@@ -63,6 +63,7 @@ export default function EventPage() {
         </div></fieldset>
         {isMojiThird && <fieldset className="parking-field"><legend>来場方法 <i>任意</i></legend><label className="parking-check"><input type="checkbox" name="comesByCar"/><span>自家用車で来場する</span></label><p>駐車場は事前予約制です。必要な方はチェックを入れてください。</p></fieldset>}
         <label><span>話してみたいこと <i>任意</i></span><textarea name="topic" rows={5} placeholder="気になっているテーマや、みんなに聞いてみたいことがあればご自由にどうぞ。"/></label>
+        <fieldset><legend>撮影した写真のSNS等での公開 <b>必須</b></legend><div className="choice-row two"><label className="radio"><input type="radio" name="photoConsent" value="ok" required/><span>OK</span></label><label className="radio"><input type="radio" name="photoConsent" value="ng" required/><span>NG</span></label></div></fieldset>
         <p className="recording-notice">※トークは撮影・録音をして、YouTube等で公開します。予めご了承ください。</p>
         {error && <p className="form-error">{error}</p>}
         <button type="submit" className="submit">この内容で申し込む <span>→</span></button>

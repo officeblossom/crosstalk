@@ -11,7 +11,7 @@ function discordValue(value: string, fallback = "未入力") {
 
 async function notifyDiscord(details: {
   eventName: string; eventDate: string; name: string; status: string; affiliation: string;
-  socialMedia: string; email: string; talkLevel: number; songRequest: string; isFirstTime: boolean; comesByCar: boolean; showParking: boolean; topic: string;
+  socialMedia: string; email: string; talkLevel: number; songRequest: string; photoConsent: boolean; isFirstTime: boolean; comesByCar: boolean; showParking: boolean; topic: string;
 }) {
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
   if (!webhookUrl) return;
@@ -33,6 +33,7 @@ async function notifyDiscord(details: {
           { name: "メールアドレス", value: discordValue(details.email), inline: false },
           { name: "喋りたいレベル", value: String(details.talkLevel), inline: true },
           { name: "リクエスト曲／アーティスト名", value: discordValue(details.songRequest), inline: false },
+          { name: "写真のSNS等での公開", value: details.photoConsent ? "OK" : "NG", inline: true },
           { name: "参加経験", value: details.isFirstTime ? "初参加" : "参加経験あり", inline: true },
           ...(details.showParking ? [{ name: "自家用車で来場", value: details.comesByCar ? "はい（駐車場予約希望）" : "いいえ", inline: true }] : []),
           { name: "SNS等", value: discordValue(details.socialMedia), inline: false },
@@ -54,11 +55,12 @@ export async function POST(request: Request) {
   const email = String(body.email ?? "").trim();
   const talkLevel = Number(body.talkLevel);
   const songRequest = String(body.songRequest ?? "").trim();
+  const photoConsent = body.photoConsent;
   const socialMedia = String(body.socialMedia ?? "").trim();
   const topic = String(body.topic ?? "").trim();
   const isFirstTime = body.isFirstTime === true;
   const comesByCar = body.comesByCar === true;
-  if (!eventId || !name || !affiliation || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !Number.isInteger(talkLevel) || talkLevel < 1 || talkLevel > 5 || !["student", "worker", "other"].includes(status)) {
+  if (!eventId || !name || !affiliation || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !Number.isInteger(talkLevel) || talkLevel < 1 || talkLevel > 5 || !["ok", "ng"].includes(String(photoConsent)) || !["student", "worker", "other"].includes(status)) {
     return Response.json({ error: "必須項目を入力してください" }, { status: 400 });
   }
   const db = getDb();
@@ -67,11 +69,11 @@ export async function POST(request: Request) {
     locationName: locations.name,
   }).from(events).innerJoin(locations, eq(events.locationId, locations.id)).where(eq(events.id, eventId)).limit(1);
   if (!event || !isRegistrationOpen(event.eventDate, event.isOpen)) return Response.json({ error: "このフォームは受付を終了しています" }, { status: 400 });
-  await db.insert(registrations).values({ eventId, name, status, affiliation, email, talkLevel, songRequest, socialMedia, isFirstTime, comesByCar, topic });
+  await db.insert(registrations).values({ eventId, name, status, affiliation, email, talkLevel, songRequest, photoConsent: photoConsent === "ok", socialMedia, isFirstTime, comesByCar, topic });
   try {
     await notifyDiscord({
       eventName: `第${event.edition}回 Cross Talk${event.locationName}`,
-      eventDate: event.eventDate, name, status, affiliation, email, talkLevel, songRequest, socialMedia, isFirstTime, comesByCar,
+      eventDate: event.eventDate, name, status, affiliation, email, talkLevel, songRequest, photoConsent: photoConsent === "ok", socialMedia, isFirstTime, comesByCar,
       showParking: event.locationName.toLowerCase() === "moji" && event.edition === 3, topic,
     });
   } catch (error) {

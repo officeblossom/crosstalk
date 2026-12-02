@@ -34,6 +34,7 @@ export const registrations = pgTable("registrations", {
   email: text("email").notNull().default(""),
   talkLevel: integer("talk_level"),
   songRequest: text("song_request").notNull().default(""),
+  photoConsent: boolean("photo_consent"),
   socialMedia: text("social_media").notNull().default(""),
   isFirstTime: boolean("is_first_time").notNull(),
   comesByCar: boolean("comes_by_car").notNull().default(false),
