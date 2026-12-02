@@ -63,7 +63,7 @@ export default function EventPage() {
         <p className="recording-notice">※トークは撮影・録音をして、YouTube等で公開します。予めご了承ください。</p>
         {error && <p className="form-error">{error}</p>}
         <button type="submit" className="submit">この内容で申し込む <span>→</span></button>
-        <p className="privacy">ご入力いただいた情報は、本イベントの運営・連絡のみに使用します。</p>
+        <p className="privacy">※いただいたご連絡先やSNSなどの情報は、中止や順延などの変更が生じた場合に、連絡するために使用させていただきます。</p>
       </form>
     </section>
   </main>;
