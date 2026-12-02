@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Location = { id: number; name: string; slug: string; venue: string; address: string; keyColor: string; lastCount: number };
 type EventItem = { id: number; slug: string; edition: number; eventDate: string; venue: string; address: string; participationFee: string; oneDrinkOrder: boolean; locationName: string; isOpen: boolean; registrationOpen: boolean; registrationCount: number };
-type Registration = { id: number; eventId: number; name: string; status: string; affiliation: string; socialMedia: string; isFirstTime: boolean; comesByCar: boolean; topic: string; createdAt: string };
+type Registration = { id: number; eventId: number; name: string; status: string; affiliation: string; email: string; talkLevel: number | null; songRequest: string; socialMedia: string; isFirstTime: boolean; comesByCar: boolean; topic: string; createdAt: string };
 
 const KOKURA_VENUES = [
   { name: "Tanga Table", address: "福岡県北九州市小倉北区馬借1丁目5-25 ホラヤビル4F" },
@@ -81,13 +81,13 @@ export default function AdminPage() {
   function downloadAttendeesCsv() {
     const event = events.find((item) => item.id === selectedEvent);
     if (!event) return;
-    const headers = ["名前", "ステータス", "所属", "初参加", "SNS等", "自家用車で来場", "話してみたいこと"];
+    const headers = ["名前", "ステータス", "所属", "メールアドレス", "喋りたいレベル", "リクエスト曲／アーティスト名", "初参加", "SNS等", "自家用車で来場", "話してみたいこと"];
     const eventName = `第${event.edition}回 Cross Talk${event.locationName}`;
     const statusLabels: Record<string, string> = { student: "学生", worker: "社会人", other: "その他" };
     const rows = registrations.filter((item) => item.eventId === event.id).map((item) => [
       item.name,
       statusLabels[item.status] ?? item.status,
-      item.affiliation, item.isFirstTime ? "はい" : "いいえ", item.socialMedia, item.comesByCar ? "はい" : "いいえ", item.topic,
+      item.affiliation, item.email, item.talkLevel ?? "", item.songRequest, item.isFirstTime ? "はい" : "いいえ", item.socialMedia, item.comesByCar ? "はい" : "いいえ", item.topic,
     ]);
     const csv = `\uFEFF${[headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -126,7 +126,7 @@ export default function AdminPage() {
         {events.length ? <><div className="attendee-event-picker"><p className="picker-label">直近5回の開催</p><div className="recent-event-buttons">{recentEvents.map((x) => <button type="button" className={selectedEvent === x.id ? "active" : ""} onClick={() => setSelectedEvent(x.id)} key={x.id}><span>{x.eventDate}</span><strong>{x.locationName} — 第{x.edition}回</strong><small>{x.registrationCount}名</small></button>)}</div>
           {olderEvents.length > 0 && <details className="older-events" open={olderEvents.some((event) => event.id === selectedEvent)}><summary>それ以前の開催 <span>{olderEvents.length}件</span></summary><div>{olderEvents.map((x) => <button type="button" className={selectedEvent === x.id ? "active" : ""} onClick={() => setSelectedEvent(x.id)} key={x.id}><span>{x.eventDate}</span><strong>{x.locationName} — 第{x.edition}回</strong><small>{x.registrationCount}名</small></button>)}</div></details>}
         </div><div className="attendee-controls"><div className="selected-event-name"><span>選択中</span><strong>{selectedEventItem ? `第${selectedEventItem.edition}回 Cross Talk${selectedEventItem.locationName}` : "開催回を選択"}</strong></div><button type="button" className="csv-download" onClick={downloadAttendeesCsv}>参加者一覧をCSVで保存 ↓</button></div>
-        <div className="attendee-list">{registrations.filter((r) => r.eventId === selectedEvent).length ? registrations.filter((r) => r.eventId === selectedEvent).map((r, i) => <article key={r.id}><div className="attendee-number">{String(i + 1).padStart(2,"0")}</div><div><h3>{r.name}</h3><p>{r.affiliation} ・ {{student:"学生",worker:"社会人",other:"その他"}[r.status] ?? r.status} ・ {r.isFirstTime ? "初参加" : "参加経験あり"}</p>{r.socialMedia && <p className="attendee-social">SNS等：{r.socialMedia}</p>}{r.comesByCar && <p className="attendee-social">自家用車で来場（駐車場予約希望）</p>}{r.topic && <blockquote>{r.topic}</blockquote>}</div><time>{new Date(r.createdAt).toLocaleDateString("ja-JP")}</time></article>) : <p className="admin-empty">この開催回への申し込みはまだありません。</p>}</div></> : <p className="admin-empty">イベントを作成すると申込者を確認できます。</p>}
+        <div className="attendee-list">{registrations.filter((r) => r.eventId === selectedEvent).length ? registrations.filter((r) => r.eventId === selectedEvent).map((r, i) => <article key={r.id}><div className="attendee-number">{String(i + 1).padStart(2,"0")}</div><div><h3>{r.name}</h3><p>{r.affiliation} ・ {{student:"学生",worker:"社会人",other:"その他"}[r.status] ?? r.status} ・ {r.isFirstTime ? "初参加" : "参加経験あり"}</p>{r.email && <p>メール：{r.email}</p>}{r.talkLevel != null && <p>喋りたいレベル：{r.talkLevel}</p>}{r.songRequest && <p>リクエスト曲／アーティスト名：{r.songRequest}</p>}{r.socialMedia && <p className="attendee-social">SNS等：{r.socialMedia}</p>}{r.comesByCar && <p className="attendee-social">自家用車で来場（駐車場予約希望）</p>}{r.topic && <blockquote>{r.topic}</blockquote>}</div><time>{new Date(r.createdAt).toLocaleDateString("ja-JP")}</time></article>) : <p className="admin-empty">この開催回への申し込みはまだありません。</p>}</div></> : <p className="admin-empty">イベントを作成すると申込者を確認できます。</p>}
       </section>
       <section className="admin-panel" id="locations"><div className="panel-title"><span>04</span><div><p>LOCATIONS</p><h2>地域・会場の追加</h2></div></div>
         <div className="location-chips">{locations.map((x) => <div key={x.id} style={{borderTopColor:x.keyColor}}><strong>{x.name}</strong><span>{x.venue}<br/>{x.address}</span><small>{x.keyColor} ・ 開催済み {x.lastCount}回</small></div>)}</div>

@@ -21,7 +21,7 @@ export default function EventPage() {
     e.preventDefault(); setError("");
     const form = new FormData(e.currentTarget);
     const response = await fetch("/api/registrations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
-      eventId: event?.id, name: form.get("name"), status: form.get("status"), affiliation: form.get("affiliation"), socialMedia: form.get("socialMedia"),
+      eventId: event?.id, name: form.get("name"), status: form.get("status"), affiliation: form.get("affiliation"), socialMedia: form.get("socialMedia"), email: form.get("email"), talkLevel: form.get("talkLevel"), songRequest: form.get("songRequest"),
       isFirstTime: form.get("firstTime") === "yes", comesByCar: form.get("comesByCar") === "on", topic: form.get("topic"),
     }) });
     const data = await response.json();
@@ -49,9 +49,12 @@ export default function EventPage() {
       <div className="entry-intro"><p>ENTRY</p><h2>参加申し込み</h2><span>必要事項をご入力ください。<br/>所要時間は約1分です。</span></div>
       <form onSubmit={submit} className="entry-form">
         <label><span>お名前 <b>必須</b></span><input name="name" required placeholder="例：山田 太郎" autoComplete="name" /></label>
+        <label><span>メールアドレス <b>必須</b></span><input type="email" name="email" required autoComplete="email" placeholder="例：name@example.com" /></label>
         <fieldset><legend>ステータス <b>必須</b></legend><div className="choice-row">
           {[['student','学生'],['worker','社会人'],['other','その他']].map(([v,l]) => <label className="radio" key={v}><input type="radio" name="status" value={v} required/><span>{l}</span></label>)}
         </div></fieldset>
+        <fieldset><legend>喋りたいレベル <b>必須</b></legend><p className="talk-level-hint">1（聞くことを中心に）〜 5（たくさん話したい）</p><div className="choice-row talk-level">{[1,2,3,4,5].map((level) => <label className="radio" key={level}><input type="radio" name="talkLevel" value={level} required/><span>{level}</span></label>)}</div></fieldset>
+        <label><span>リクエスト曲／アーティスト名 <i>任意</i></span><input name="songRequest" placeholder="曲名やアーティスト名" /></label>
         <label><span>所属 <b>必須</b></span><input name="affiliation" required placeholder="学校名・会社名など" /></label>
         <label><span>SNS等 <i>任意</i></span><input name="socialMedia" placeholder="instagram　@cross_talk00" autoComplete="off" /></label>
         <fieldset><legend>Cross Talkへの参加 <b>必須</b></legend><div className="choice-row two">

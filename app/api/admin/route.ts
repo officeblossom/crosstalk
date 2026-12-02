@@ -36,7 +36,7 @@ export async function GET(request: Request) {
   }).from(events).innerJoin(locations, eq(events.locationId, locations.id)).orderBy(desc(events.eventDate));
   const registrationRows = await db.select({
     id: registrations.id, eventId: registrations.eventId, name: registrations.name,
-    status: registrations.status, affiliation: registrations.affiliation, socialMedia: registrations.socialMedia,
+    status: registrations.status, affiliation: registrations.affiliation, email: registrations.email, talkLevel: registrations.talkLevel, songRequest: registrations.songRequest, socialMedia: registrations.socialMedia,
     isFirstTime: registrations.isFirstTime, comesByCar: registrations.comesByCar, topic: registrations.topic,
     createdAt: registrations.createdAt,
   }).from(registrations).orderBy(desc(registrations.createdAt));
